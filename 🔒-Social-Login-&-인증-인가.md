@@ -279,7 +279,7 @@ JwtAuthenticationFilter
 
 # 소셜 로그인 인증 인가 관련 한계 및 문제 해결
 
-<h1>1. 소셜 로그인 리다이렉트 주소 동적 처리로 확장성 증가</h1>
+## 1. 소셜 로그인 리다이렉트 주소 동적 처리로 확장성 증가
 <h2><strong>📌</strong> 1-1. <strong>개선 배경</strong></h2>
 <ul>
 <li>기존에는 소셜 로그인(OAuth2) 설정에서 <strong>redirect URI를 하드코딩</strong>하거나 고정된 도메인/서비스 환경에만 의존했음.</li>
@@ -313,6 +313,19 @@ JwtAuthenticationFilter
 ⚙️ application.yml | 환경변수에 따라 client-id, redirect-uri 등의 값을 유연하게 주입
 🌐 Redirect 처리 | 리디렉션 URL을 백엔드가 환경에 맞게 동적으로 생성, 프론트와 충돌 없음
 
+<h2><strong>📎 1-4. 요약 정리</h2>
+
+구분 | 기존 방식 | 개선 방식
+-- | -- | --
+설정 형태 | 고정된 redirect URI | {baseUrl} + {registrationId}로 구성된 동적 URI
+환경 전환 | 설정 수동 변경 필요 | 자동 반영
+확장성 | 제한적 (1개 URI) | 무제한 (소셜 서비스마다 구분 가능)
+중복 설정 | 다수 필요 | 한 줄로 통합 가능
+
+<h2><strong>✅ 1-5. 결론</h2>
+
+동적 redirect-uri 설정 개선 작업을 통해 인증 시스템의 유연성과 유지보수성이 획기적으로 향상되었으며, 향후 소셜 로그인 제공자 추가 및 환경 변화 대응에 소요되는 개발 리소스를 최소화할 수 있게 되었습니다.
+
 
 <hr>
 <h2><strong>📈</strong> <strong>5. 개선 효과</strong></h2>
@@ -322,7 +335,8 @@ JwtAuthenticationFilter
 <li>사용자 경험 개선 (불필요한 재로그인 루프 제거)</li>
 <li>인증 흐름 일관성 확보 및 유지보수 용이</li>
 </ul>
-<h1>3. 브라우저 토큰 확인 role = null 예외 처리로 인한 로그인 유지 에러 해결</h1>
+
+## 3. 브라우저 토큰 확인 role = null 예외 처리로 인한 로그인 유지 에러 해결
 <h2><strong>📌</strong> 1. <strong>문제 배경</strong></h2>
 <p>서비스의 인증 과정에서 다음과 같은 이슈가 지속적으로 발생했다:</p>
 <ul>
@@ -386,4 +400,4 @@ String newAccessToken = jwtTokenProvider.generateAccessToken(userId, role);
 </ul>
 <h2><strong>✅ 5. 결론</strong></h2>
 <p>이번 개선을 통해 <strong>JWT 인증 로직의 안정성과 예외 대응력을 높였으며</strong>, 특히 refresh token 인증 경로에서의 설계 미스를 제거함으로써 사용자 경험과 보안 모두를 강화.</p>
-<!-- notionvc: 19b36ecb-0cc9-47a8-9b40-1766268bbb60 -->
+<!-- notionvc: 5e53c8d5-da47-4f34-b4df-809e5d273439 -->
