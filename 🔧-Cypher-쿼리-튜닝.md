@@ -1,53 +1,3 @@
-# 요금제 목록 조회
-
-## 쿼리
-
-```sql
-MATCH (p:Plan)
-WHERE p.planType = $planType
-  AND p.planState <> 'DISABLE'
-  AND (
-        p.name CONTAINS $searchKeyword
-      )
-  AND (
-        p.mobileDataLimitMb < $cursorSortValue OR
-        (p.mobileDataLimitMb = $cursorSortValue AND p.id > $planId)
-      )
-
-OPTIONAL MATCH (p)-[:HAS_BENEFIT]->(sb:SingleBenefit)
-WITH p, collect({id: sb.id, name: sb.name}) AS singleBenefits
-
-OPTIONAL MATCH (p)-[:HAS_BENEFIT]->(bb:BundledBenefit)
-WITH p, singleBenefits, collect({id: bb.id, name: bb.name}) AS bundledBenefits
-
-WITH DISTINCT p, singleBenefits, bundledBenefits
-
-RETURN
-  p.id AS id,
-  p.name AS name,
-  p.mobileDataLimitMb AS mobileDataLimitMb,
-  p.sharedMobileDataLimitMb AS sharedMobileDataLimitMb,
-  p.callLimitMinutes AS callLimitMinutes,
-  p.messageLimit AS messageLimit,
-  p.monthlyPrice AS monthlyPrice,
-  p.priority AS priority,
-  singleBenefits,
-  bundledBenefits
-
-ORDER BY
-  CASE WHEN p.mobileDataLimitMb = -1 THEN 999999 
-  ELSE p.mobileDataLimitMb END DESC,
-  CASE WHEN p.sharedMobileDataLimitMb = -1 THEN 999999 
-  ELSE p.sharedMobileDataLimitMb END DESC,
-  CASE WHEN p.callLimitMinutes = -1 THEN 999999 
-  ELSE p.callLimitMinutes END DESC,
-  CASE WHEN p.messageLimit = -1 THEN 999999 
-  ELSE p.messageLimit END DESC,
-  p.id ASC
-
-LIMIT 11
-```
-
 # ID 기반 User 조회
 
 ## 쿼리
@@ -63,10 +13,12 @@ CREATE INDEX user_id_index FOR (u:User) ON (u.id)
 ```
 
 ## 쿼리 프로파일링 전후 비교
-
-![image.png](attachment:87227fc0-be0d-462e-865c-10ab1b7afa15:image.png)
-
-![image.png](attachment:ac5bc114-086d-4cec-8a0d-fa931975735e:image.png)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/442b682e-a9b1-47d3-98ee-2ca2eb35bb8a" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/b6454ad1-e445-486e-aead-c4564e8ce900" width="300"/></td>
+  </tr>
+</table>
 
 - 인덱스 적용 전에는 `NodeByLabel` 로 전체 사용자 노드를 탐색
 - 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
@@ -86,10 +38,12 @@ CREATE INDEX user_kakao_id_index FOR (u:User) ON (u.kakaoId)
 ```
 
 ## 쿼리 프로파일링 전후 비교
-
-![image.png](attachment:47e6eb57-e1a7-467b-a5f9-5f1b11a6c776:image.png)
-
-![image.png](attachment:5f0a5e98-4c71-4244-84d3-54f1f8212df0:image.png)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/3104bba5-41bd-4273-8e04-84dfc4179122" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/d9a4f33c-130e-41a0-9db9-1a0561a34fc2" width="300"/></td>
+  </tr>
+</table>
 
 - 인덱스 적용 전에는 `NodeByLabel` 로 전체 사용자 노드를 탐색
 - 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
@@ -109,10 +63,12 @@ CREATE INDEX plan_id_index FOR (p:Plan) ON (p.id)
 ```
 
 ## 쿼리 프로파일링 전후 비교
-
-![image.png](attachment:ac1149c2-eeb8-46c9-b025-1e2640738ab3:image.png)
-
-![image.png](attachment:3c14ab42-8967-4789-8782-49692d8beaa0:image.png)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/e220d11d-5cbf-4662-85b7-3b24b63b9b26" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/f733b915-4b84-4c0c-9671-a0096abae3a2" width="300"/></td>
+  </tr>
+</table>
 
 - 인덱스 적용 전에는 `NodeByLabel` 로 전체 요금제 노드를 탐색
 - 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
@@ -153,10 +109,12 @@ DELETE r
 - 추가적인 라벨 조회 비용이 발생하는 상황 방지
 
 ## 쿼리 프로파일링 전후 비교
-
-![image.png](attachment:56785b0f-7ed7-4f97-a9c7-654a2134a093:image.png)
-
-![image.png](attachment:85741090-be16-4ac4-975b-19390a4a8e3f:image.png)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/0ab5a25c-8d31-4bed-ba3e-78f12a0ed859" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/016a5d6c-351a-4251-9d21-84a6eeafc9c3" width="300"/></td>
+  </tr>
+</table>
 
 # 사용자 요금제 구독 이력 확인 / 삭제
 
