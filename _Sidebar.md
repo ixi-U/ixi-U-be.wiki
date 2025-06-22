@@ -8,5 +8,5 @@
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%94%A7-Cypher-%EC%BF%BC%EB%A6%AC-%ED%8A%9C%EB%8B%9D"> 🔧 Cypher 쿼리 튜닝</a></li>
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%92%A8-Redis-%EC%BA%90%EC%8B%B1"> 💨 Redis 캐싱</a></li>
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%93%84-CypherDSL"> 📄 CypherDSL</a></li>
-<li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%94%92-Social-Login-&-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80"> 🔐 소셜 로그인</a></li>
+<li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%94%92-Social-Login-&-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80"> 🔐 Social Login & 인증 인가</a></li>
 </ul>
