@@ -46,6 +46,7 @@ CREATE INDEX user_kakao_id_index FOR (u:User) ON (u.kakaoId)
     <td><img src="https://github.com/user-attachments/assets/d9a4f33c-130e-41a0-9db9-1a0561a34fc2" width="300"/></td>
   </tr>
 </table>
+
 - `NodeByLabelScan` 제거 → 전체 탐색 대신 인덱스 기반 직접 조회
 - `Filter` 제거 → 조건 일치 여부를 탐색 단계에서 해결
 - `DbHits` 약 2010 → 11로 99% 이상 감소
@@ -71,6 +72,7 @@ CREATE INDEX plan_id_index FOR (p:Plan) ON (p.id)
     <td><img src="https://github.com/user-attachments/assets/f733b915-4b84-4c0c-9671-a0096abae3a2" width="300"/></td>
   </tr>
 </table>
+
 - `NodeIndexSeek` 사용으로 전체 노드 탐색 제거
 - `Filter` 제거 → 조건 처리 비용 제거
 - `DbHits`: 2021 → 21, 약 99% 이상 감소
@@ -114,6 +116,7 @@ DELETE r
     <td><img src="https://github.com/user-attachments/assets/016a5d6c-351a-4251-9d21-84a6eeafc9c3" width="300"/></td>
   </tr>
 </table>
+
 - `REVIEWED` ID로 바로 조회하므로 탐색 범위 축소, 처리 속도 향상
 - `User`, `Plan` 노드 함께 조회 x. 쿼리 단순화 및 처리량 감소
 - 전체 노드 중에서 필요한 관계 하나만 접근해 DB 부하 감소
@@ -147,8 +150,11 @@ create index plan_id_index for (p:Plan) on p.id;
   </tr>
 </table>
 
-- 인덱스 적용 전 `User` 에서 시작하여 라벨 스캔 후 `userId` 비교, 전체 `User` 노드를 스캔하는 비효율 발생
-- 인덱스 적용 후 `Plan` 에서 시작, `NodeIndexSeek` 로 노드 풀스캔 없이 `Plan` 조회 후 관계 탐색토록 개선
+- `Plan` ID로 바로 조회하므로 탐색 범위 축소, 처리 속도 향상
+- `User`, `Plan` 노드 함께 조회하지 않아 쿼리 구조 단순화 및 처리량 감소
+- 전체 `User` 노드 스캔 없이 필요한 관계만 탐색해 DB 부하 감소
+- 인덱스를 활용한 `Plan` 탐색으로 불필요한 필터 연산 제거
+- 관계 탐색 방향 최적화로 조회 효율성 증가
 
 # 요금제 타입 기반 요금제 목록 조회
 
@@ -173,3 +179,7 @@ CREATE INDEX plan_type_index IF NOT EXISTS FOR (p:Plan) ON (p.planType);
     <td><img src="https://github.com/user-attachments/assets/965cc38e-48d1-424b-8589-4dfc20fb6283" width="300"/></td>
   </tr>
 </table>
+
+- 5,001개 전체 `Plan` 노드를 탐색하던 과정 생략
+- `Filter` 연산 없이 바로 결과 도출, 조건 필터 비용 감소
+- 1,231개 결과를 동일하게 내면서도 1,200회 이상 접근 감소
