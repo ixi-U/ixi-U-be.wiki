@@ -4,7 +4,7 @@
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%93%91-Team-Convention"> 📑 Team Convention</a></li>
 <li><a href=""> ⚙️ Graph DB 설계</a></li>
 <li><a href=""> 💬 AI 챗봇 개발</a></li>
-<li><a href=""> 🚨 금칙어 필터링 개발</a></li>
+<li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%9A%A8-%EA%B8%88%EC%B9%99%EC%96%B4-%ED%95%84%ED%84%B0%EB%A7%81-%EA%B0%9C%EB%B0%9C"> 🚨 금칙어 필터링 개발</a></li>
 <li><a href=""> 🔧 Cypher 쿼리 튜닝</a></li>
 <li><a href=""> 💨 Redis 캐싱</a></li>
 </ul>
