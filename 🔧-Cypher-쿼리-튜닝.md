@@ -20,8 +20,10 @@ CREATE INDEX user_id_index FOR (u:User) ON (u.id)
   </tr>
 </table>
 
-- 인덱스 적용 전에는 `NodeByLabel` 로 전체 사용자 노드를 탐색
-- 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
+- `NodeByLabelScan → NodeIndexSeek`로 변경되어 전체 탐색 제거
+- `DbHits`가 1010 → 11로 약 99% 이상 감소
+- `Filter` 연산 제거: 인덱스로 필터링을 대체
+- 탐색 방식 향상 및 리소스 절감
 
 # KakaoID 기반 User 조회
 
@@ -44,9 +46,9 @@ CREATE INDEX user_kakao_id_index FOR (u:User) ON (u.kakaoId)
     <td><img src="https://github.com/user-attachments/assets/d9a4f33c-130e-41a0-9db9-1a0561a34fc2" width="300"/></td>
   </tr>
 </table>
-
-- 인덱스 적용 전에는 `NodeByLabel` 로 전체 사용자 노드를 탐색
-- 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
+- `NodeByLabelScan` 제거 → 전체 탐색 대신 인덱스 기반 직접 조회
+- `Filter` 제거 → 조건 일치 여부를 탐색 단계에서 해결
+- `DbHits` 약 2010 → 11로 99% 이상 감소
 
 # ID 기반 Plan 조회
 
@@ -69,9 +71,10 @@ CREATE INDEX plan_id_index FOR (p:Plan) ON (p.id)
     <td><img src="https://github.com/user-attachments/assets/f733b915-4b84-4c0c-9671-a0096abae3a2" width="300"/></td>
   </tr>
 </table>
-
-- 인덱스 적용 전에는 `NodeByLabel` 로 전체 요금제 노드를 탐색
-- 인덱스 설정 후 `NodeIndexSeek` 로 인덱스를 통해 단일 노드 탐색하도록 개선
+- `NodeIndexSeek` 사용으로 전체 노드 탐색 제거
+- `Filter` 제거 → 조건 처리 비용 제거
+- `DbHits`: 2021 → 21, 약 99% 이상 감소
+- 탐색 정확도 증가 (1 estimated → 1 actual)
 
 # ID 기반 리뷰 수정 및 삭제
 
@@ -88,7 +91,6 @@ MATCH (u:User)-[r:REVIEWED]->(p:Plan)
 WHERE id(r) = $reviewId
 DELETE r
 ```
-
 - `REVIEWED` 관계만 조회하는 쿼리에서 `User` , `Plan` 도 함께 스캔하는 비효율 발생
 
 ## 개선된 쿼리
@@ -105,9 +107,6 @@ WHERE id(r) = $reviewId
 DELETE r
 ```
 
-- ID 기반으로 REVIEWED 관계를 바로 조회하여 수정/삭제 수행하도록 개선
-- 추가적인 라벨 조회 비용이 발생하는 상황 방지
-
 ## 쿼리 프로파일링 전후 비교
 <table>
   <tr>
@@ -115,6 +114,9 @@ DELETE r
     <td><img src="https://github.com/user-attachments/assets/016a5d6c-351a-4251-9d21-84a6eeafc9c3" width="300"/></td>
   </tr>
 </table>
+- `REVIEWED` ID로 바로 조회하므로 탐색 범위 축소, 처리 속도 향상
+- `User`, `Plan` 노드 함께 조회 x. 쿼리 단순화 및 처리량 감소
+- 전체 노드 중에서 필요한 관계 하나만 접근해 DB 부하 감소
 
 # 사용자 요금제 구독 이력 확인 / 삭제
 
