@@ -138,17 +138,15 @@ create index plan_id_index for (p:Plan) on p.id;
 ```
 
 ## 쿼리 프로파일링 전후 비교
-
-![plan.png](attachment:c5974ebf-ed42-4170-a90e-a610501063c1:plan.png)
-
-![image.png](attachment:cc1ece54-51f3-42d5-aa68-bc138c882fde:image.png)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/64bd65cc-ee6a-4f09-b186-5863d598b496" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/84ddad3d-a3d0-4e0f-848f-d15d96553c7a" width="300"/></td>
+  </tr>
+</table>
 
 - 인덱스 적용 전 `User` 에서 시작하여 라벨 스캔 후 `userId` 비교, 전체 `User` 노드를 스캔하는 비효율 발생
-- 인덱스 적용 후 `Plan` 에서 시작, `NodeIndexSeek` 로 빠르게 `Plan` 조회 후 관계 탐색토록 개선
-
----
-
-# 인덱스
+- 인덱스 적용 후 `Plan` 에서 시작, `NodeIndexSeek` 로 노드 풀스캔 없이 `Plan` 조회 후 관계 탐색토록 개선
 
 # 요금제 타입 기반 요금제 목록 조회
 
@@ -167,6 +165,9 @@ CREATE INDEX plan_type_index IF NOT EXISTS FOR (p:Plan) ON (p.planType);
 ```
 
 ## 쿼리 프로파일링 전후 비교
-![인덱스 전](https://github.com/user-attachments/assets/1ccdd690-55d4-40c3-9d85-f2875df9d291)
-
-![인덱스 후](https://github.com/user-attachments/assets/ca604d3a-360f-4e4e-84c4-21a57fa05f9b)
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/c1e71ec6-300c-4c89-a5e6-33c036829c92" width="300"/></td>
+    <td><img src="https://github.com/user-attachments/assets/965cc38e-48d1-424b-8589-4dfc20fb6283" width="300"/></td>
+  </tr>
+</table>
