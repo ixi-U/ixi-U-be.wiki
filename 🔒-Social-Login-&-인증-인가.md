@@ -133,7 +133,7 @@ client-authentication-method: client_secret_post
 <br>
 
 # 3. 브라우저 토큰 확인 role = null 예외 처리로 인한 로그인 유지 에러 해결</h1>
-<h2> 1. 문제 배경</h2>
+<h2>📌 1. 문제 배경</h2>
 <p>서비스의 인증 과정에서 다음과 같은 이슈가 지속적으로 발생했다:</p>
 <ul>
 <li>서버를 재시작하면, <strong>브라우저에 유효한 access_token과 role이 있음에도 불구하고</strong> 서버 측에서 role == null로 판단되어 인증 실패.</li>
