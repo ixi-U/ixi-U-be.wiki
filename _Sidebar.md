@@ -1,7 +1,7 @@
 <h1> 🔖 ixi-U </h1>
 <ul>
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%9B%A0%EF%B8%8F-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%ED%83%9D-%EC%9D%B4%EC%9C%A0"> 🛠️ 기술 스택 선택 이유</a></li>
-<li><a href=""> 📑 Team Convention</a></li>
+<li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%93%91-Team-Convention"> 📑 Team Convention</a></li>
 <li><a href=""> ⚙️ Graph DB 설계</a></li>
 <li><a href=""> 💬 AI 챗봇 개발</a></li>
 <li><a href=""> 🚨 금칙어 필터링 개발</a></li>
