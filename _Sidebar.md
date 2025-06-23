@@ -10,4 +10,5 @@
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%93%84-CypherDSL"> 📄 CypherDSL</a></li>
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%94%92-Social-Login-&-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80"> 🔐 Social Login & 인증/인가</a></li>
 <li><a href="https://github.com/ixi-U/ixi-U-be/wiki/%F0%9F%91%B7-%EC%9D%B8%ED%94%84%EB%9D%BC-&-CI-CD"> 👷 인프라 & CI/CD </a></li>
+<li><a href=""> 🗓️ 프로젝트 일정 </a></li>
 </ul>
