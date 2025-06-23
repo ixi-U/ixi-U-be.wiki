@@ -14,6 +14,7 @@
 사용자 요청을 정확히 분석하여 아래 규칙에 따라 필터 쿼리를 생성하세요.
 ```
 
+
 **2. Chain-of-Thought, COT (단계적 추론)**
 
 키워드를 추출하기위한 절차를 명시함으로써 추론 능력을 향상시킴
@@ -109,3 +110,6 @@ ChatClient 추가가 필요한 경우가 아니면 Tool Calling 방식을 통한
 - 추천 및 응답 ChatClient가 사용할 수 있는 도구를 정의
   - 벡터 유사도 기반, 리뷰 수 기반, 리뷰 점수 기반 검색 등
   - 하지만 Tool Calling 역시 AI의 판단을 통해 최종 사용되는 Tool이 결정됨으로 각 Tool에 대한 descriptioni을 통해 어느정도 유도가 가능하지만 AI에 의존적인 한계가 있음
+
+## 최종 아키텍처
+![제목 없는 2](https://github.com/user-attachments/assets/444463f5-2923-48fc-ad1a-104ea83d8dfb)
