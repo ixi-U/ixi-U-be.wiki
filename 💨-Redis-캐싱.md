@@ -11,7 +11,9 @@
 
 ## 2. **Redis 설정 최적화**  
 > planListPages, planCounts 모두 TTL 10분으로 설정
-TTL 10분 설정 근거
+
+### TTL 10분 설정 근거
+
 - **요금제 변경 빈도**
   - 요금제 신규 등록, 수정는 하루 중에도 자주 발생하지 않음
   - 10분 이내면 충분히 최신 변경 사항을 반영할 수 있어 비즈니스 요구 충족
@@ -94,4 +96,4 @@ CREATE INDEX plan_type_index IF NOT EXISTS FOR (p:Plan) ON (p.planType);
 | 개수 조회 (With)  | 4 ms           | 6 ms     | Avg ↓69%, P95 ↓66% |
 
 ## 최종 결론
-캐시 및 인덱스 적용으로 목록 조회 평균 응답이 **31 ms &rarr; 6 ms(80%↓)**, P95 **38 ms &rarr; 12 ms(68%↓)**, 개수 조회 평균 **13 ms &rarr; 4 ms(69%↓)**, P95 **18 ms &rarr;6 ms(66%↓)**로 대폭 개선
+캐시 및 인덱스 적용으로 목록 조회 평균 응답이 **31 ms &rarr; 6 ms(80%↓)**, P95 **38 ms &rarr; 12 ms(68%↓)**, 개수 조회 평균 **13 ms &rarr; 4 ms(69%↓)**, P95 **18 ms &rarr;6 ms(66%↓)** 로 대폭 개선
