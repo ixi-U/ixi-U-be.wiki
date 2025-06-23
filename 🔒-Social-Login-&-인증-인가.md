@@ -54,81 +54,87 @@
 
 # 2. 카카오 서버 인가 코드 재사용으로 재로그인시 OAuth2 Invalid Crediential 에러 해결
 
-<h2>📌 1. 문제 개요 </h2>
+<h2>⚠️ 1. 문제 개요 </h2>
 
 - **현상:**
     - 카카오 로그인 시도 후 서버 재시작 후 재접근하면 리디렉션된 URL(/login/oauth2/code/kakao?code=...)을 브라우저에서 새로고침하면, OAuth2AuthenticationException: Invalid credentials 예외 발생.
+    - 카카오 로그인 후 일정 시간이 지난 후 로그인 재시도 하면 OAuth2 Invalid credentials 에러 발생
 - **원인 분석:**
-    - 카카오의 Authorization Code는 **1회용**이며, 재사용 시 인증 실패.
-    - 새로고침 등으로 동일한 인가코드(code)가 다시 백엔드로 전달되어 오류 유발.
-    - 세션에 로그인 기록이 저장되어 재 요청시 다시 카카오 서버로 사용한 인가 코드를 재사용하여 오류 발생
+    - Spring Security 는 OAuth2 요청 정보를 HttpSessionOAuth2AuthorizationRequestRepository 를 통해 서버 세션(HttpSession)에 저장하여, 세션이 만료되면 state나 redirect_uri 정보를 찾을 수 없어 발생
 
 <br>
 
 <h2>🛠 2. 조치 내용 및 개선 방법</h2>
 
-<h3>✅ 2-1. 인가 코드 재사용 방지</h3>
-
-- **인가 코드가 포함된 URL**은 최초 1회만 처리되어야 하며, 이후에는 클라이언트 측에서 해당 URL을 **절대로 재요청하거나 새로고침하지 않도록 제어**해야 함.
-- 백엔드에서는 onAuthenticationSuccess() 메서드 내에서 request.getSession().invalidate() 호출을 통해 **서버 세션(JSESSIONID)을 제거**함으로써, 이미 처리된 인가 코드가 **재사용되지 않도록 보장**함.
-
-```sql
-public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-                                        Authentication authentication) throws IOException, ServletException {
-
-        // 세션 무효화
-        HttpSession session = request.getSession(false);
-        if (session != null) {
-            session.invalidate(); // JSESSIONID 제거
-        }
-        
-// ...
-```
-
-<h3>✅ 2-2. JWT 기반 인증 흐름 정비** </h3>
-
-- 카카오 로그인 성공 후에는 인가 코드로 사용자 정보를 받아 **JWT 토큰(access, refresh)을 최초 1회 발급**받고,
-- 이후 모든 인증은 **세션이 아닌, 클라이언트 쿠키에 저장된 JWT를 기반으로 수행**되도록 구성해야 함.
-- Access Token의 만료 시에는 쿠키에 저장된 Refresh Token을 바탕으로 **Access Token을 재발급**하고,
-- 재발급 시에는 다시 인가 코드를 요청하거나 세션 인증을 사용할 필요가 없음.
-
-<h3>✅ 2-3. yml 코드 수정</h3>
+<h3>세션 저장소 대신 HttpCookieOAuth2AuthorizationRequestRepository로 변경하여 커스텀 쿠키 기반 저장소 사용</h3>
 
 ```java
-client-authentication-method: client_secret_post
+public class HttpCookieOAuth2AuthorizationRequestRepository
+        implements AuthorizationRequestRepository<OAuth2AuthorizationRequest> {
+
+    private static final String COOKIE_NAME = "OAUTH2_AUTH_REQUEST";
+
+    @Override
+    public OAuth2AuthorizationRequest loadAuthorizationRequest(HttpServletRequest request) {
+        return CookieUtils.getCookie(request, COOKIE_NAME)
+                .map(c -> deserialize(c.getValue()))
+                .orElse(null);
+    }
+
+    @Override
+    public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest,
+                                         HttpServletRequest request, HttpServletResponse response) {
+        if (authorizationRequest == null) {
+            CookieUtils.deleteCookie(response, COOKIE_NAME);
+            return;
+        }
+        String serialized = serialize(authorizationRequest);
+        CookieUtils.addCookie(response, COOKIE_NAME, serialized, 180);
+    }
+
+    @Override
+    public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request, HttpServletResponse response) {
+        return loadAuthorizationRequest(request); // 기본적으로 load + 삭제는 필요 시 별도 구현
+    }
+
+    // (serialize/deserialize 및 쿠키 유틸은 생략)
+}
+```
+
+- OAuth2AuthorizationRequest를 Base64 인코딩하여 쿠키에 저장
+- 서버 재시작 또는 세션 만료에도 인증 요청 상태가 유지됨
+- redirect_uri, state, client_id 등 OAuth2 흐름이 보존됨
+
+→ Security Config 에 적용
+
+```java
+@Bean
+public AuthorizationRequestRepository<OAuth2AuthorizationRequest> authorizationRequestRepository() {
+    return new HttpCookieOAuth2AuthorizationRequestRepository();
+}
+
+.oauth2Login(oauth2 -> oauth2
+    .authorizationEndpoint(config -> config
+        .authorizationRequestRepository(authorizationRequestRepository()))
+)
 ```
 
 <br>
 
-<h2>🔄 3. 기대하는 인증 흐름 (정상 플로우)</h2>
+<h2>🔄 3. 기대 흐름 (정상 플로우)</h2>
 
-1. 사용자가 access_token 만료된 상태로 요청
-2. 백엔드에서 쿠키 or DB에 있는 refresh_token 검사
-3. ✅ refresh_token 유효 → access_token 재발급
-4. ❌ refresh_token도 만료 → /oauth2/authorization/kakao 리디렉션
+1. Spring Security에서 카카오 소셜 로그인 시 OAuth2 요청 정보를 쿠키에 저장
+2. 세션 만료 문제나 서버 재시작 이후에도 OAuth2AuthorizationRequest 가 유지되어 invalid_request 어류 방지
 
 <br>
 
-<h2>🔎 4. 점검 및 리팩토링 대상 클래스</h2>
+<h2>📈 4. 개선 효과</h2>
 
-역할 | 클래스명 | 주요 체크포인트
--- | -- | --
-🔐 Access Token 인증 | JwtAuthenticationFilter | 쿠키에서 access_token 파싱 및 유효성 검증만료 시 401 응답
-🔁 Refresh Token 재발급 | AuthController | refresh_token 검증 → access_token 재발급 및 쿠키 저장
-🧾 Refresh Token 저장 | RefreshTokenService | 토큰 저장/조회, 만료 시간 검증 포함 여부
-🛠 JWT 생성/검증 | JwtTokenProvider | Access/Refresh token 생성/검증 로직 구현 여부
-✅ 로그인 성공 처리 | OAuth2SuccessHandler | 로그인 후 access/refresh token 생성 및 저장/리디렉션 처리
-💻 프론트 재요청 처리 | fetchWithRefresh() 등 | 401 응답 시 refresh 시도 후 실패 시에만 재로그인
+쿠키에 저장함으로써, 다음 3가지로 인해 발생하는 Invalid Credential 문제 해결
 
-<hr>
-<br>
-<h2>📈 5. 개선 효과</h2>
-<ul>
-<li>인가코드 재사용으로 인한 인증 실패 방지</li>
-<li>토큰 만료 시 자동 재발급 처리 완비</li>
-<li>사용자 경험 개선 (불필요한 재로그인 루프 제거)</li>
-<li>인증 흐름 일관성 확보 및 유지보수 용이</li>
-</ul>
+- 서버 재시작 시 세션 정보 유실
+- 일정 시간 후 세션 만료
+- 브라우저 새로고침 시 state 정보 mismatch
 
 <br>
 
@@ -140,7 +146,7 @@ client-authentication-method: client_secret_post
 <li>결과적으로 사용자가 로그인 상태로 유지되어야 함에도, <strong>권한 정보 누락으로 SecurityContext가 설정되지 않아 로그인이 해제됨.</strong></li>
 </ul>
 <br>
-<h2>🧨 2. 문제 원인</h2>
+<h2>⚠️ 2. 문제 원인</h2>
 <p>기존 코드에서는 access token이 유효하지 않을 경우 refresh token을 이용해 인증을 재시도했으나, 다음과 같은 구조적 결함이 있었다:</p>
 <h3><strong>문제 코드 요약</strong></h3>
 <pre><code>String roleString = jwtTokenProvider.getRoleFromToken(refreshToken);
