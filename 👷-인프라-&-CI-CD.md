@@ -2,7 +2,7 @@
 <p align="center">
   <img src="https://github.com/user-attachments/assets/9ed7710a-8252-4acf-8201-bed073288747" alt="ixiu-system-architecture"/>
 </p>
-
+ 
 - 2개의 퍼블릭 서브넷에 걸쳐 Auto Scaling Group 구성. ALB와 조합
 
     - 부하 분산 및 장애 대비 구조로 가용성, 탄력성 확보
